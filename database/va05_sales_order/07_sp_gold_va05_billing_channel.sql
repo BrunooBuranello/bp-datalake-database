@@ -32,6 +32,7 @@ Nota sem ordem na VA05 -> order_channel = 'NOT_FOUND'.
 Template do CRM (ALTER 08, 01/12/2026): divisão, CNPJs e códigos fiscais vêm
 da Gold da Z17; o PPS (msrp_pr00) vem da Silver da Z17, ligada 1:1 pelo
 id_bronze (índice idx_sz17_id_bronze).
+Código da divisão (ALTER 09, 01/12/2026): g.division da Gold da Z17.
 
 
 ESTRATÉGIA
@@ -179,7 +180,7 @@ BEGIN
     -- ------------------------------------------------------------------
     INSERT INTO bp_datalake.gold_va05_billing_channel (
         chassis_serial_number, invoice_number, invoice_series, issuance_date,
-        plant_code, sales_order_number, sales_order_type, division_description,
+        plant_code, sales_order_number, sales_order_type, division, division_description,
         order_channel, created_by, order_date, order_time, crm_order_no,
         material, model_simplified, sold_to_party_name, store_code,
         store_name_crm, byd_cnpj_number, sold_to_party_cnpj, ship_to_party_cnpj,
@@ -195,6 +196,7 @@ BEGIN
         g.plant_code,
         TRIM(LEADING '0' FROM g.sales_order_number),
         g.sales_order_type,
+        g.division,
         g.division_description,
         COALESCE(v.order_channel, 'NOT_FOUND'),
         v.created_by,

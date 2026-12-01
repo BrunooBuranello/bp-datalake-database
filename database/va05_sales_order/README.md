@@ -66,6 +66,9 @@ gold_va05_billing_channel            1 nota de carro da Z17 + canal da ordem
 8. `08_alter_gold_va05_billing_channel_crm_template.sql` (01/12/2026): colunas
    do template do CRM (divisão, CNPJs, códigos fiscais, PPS). Aplicar antes
    da procedure 07 nova e recarregar 2026 com o mesmo `CALL`.
+9. `09_alter_gold_va05_billing_channel_division_code.sql` (01/12/2026): código
+   da divisão (`division`) ao lado da descrição. Aplicar antes da procedure 07
+   nova e recarregar 2026 com o mesmo `CALL`.
 
 Tudo no schema `bp_datalake`, objetos novos (nada existente é alterado).
 Aplicar **antes** do deploy do robô VA05 no `sap-service`.
