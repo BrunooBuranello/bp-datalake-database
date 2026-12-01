@@ -29,6 +29,10 @@ procedure pega o primeiro item da ordem para data/hora/usuário.
 
 Nota sem ordem na VA05 -> order_channel = 'NOT_FOUND'.
 
+Template do CRM (ALTER 08, 01/12/2026): divisão, CNPJs e códigos fiscais vêm
+da Gold da Z17; o PPS (msrp_pr00) vem da Silver da Z17, ligada 1:1 pelo
+id_bronze (índice idx_sz17_id_bronze).
+
 
 ESTRATÉGIA
 -------------------------------------------------------------------------------
@@ -175,10 +179,13 @@ BEGIN
     -- ------------------------------------------------------------------
     INSERT INTO bp_datalake.gold_va05_billing_channel (
         chassis_serial_number, invoice_number, invoice_series, issuance_date,
-        plant_code, sales_order_number, sales_order_type, order_channel,
-        created_by, order_date, order_time, crm_order_no, material,
-        model_simplified, sold_to_party_name, store_code, store_name_crm,
-        total_amount, gold_loaded_at
+        plant_code, sales_order_number, sales_order_type, division_description,
+        order_channel, created_by, order_date, order_time, crm_order_no,
+        material, model_simplified, sold_to_party_name, store_code,
+        store_name_crm, byd_cnpj_number, sold_to_party_cnpj, ship_to_party_cnpj,
+        ncm, cfop, iva, dir_fiscal_icms, dir_fiscal_ipi, dir_fiscal_iss,
+        dir_fiscal_cofins, dir_fiscal_pis, total_amount, pps_amount,
+        gold_loaded_at
     )
     SELECT
         g.chassis_serial_number,
@@ -188,6 +195,7 @@ BEGIN
         g.plant_code,
         TRIM(LEADING '0' FROM g.sales_order_number),
         g.sales_order_type,
+        g.division_description,
         COALESCE(v.order_channel, 'NOT_FOUND'),
         v.created_by,
         v.order_date,
@@ -198,11 +206,26 @@ BEGIN
         g.sold_to_party_name,
         g.store_code,
         g.store_name_crm,
+        g.byd_cnpj_number,
+        g.sold_to_party_cnpj,
+        g.ship_to_party_cnpj,
+        g.ncm,
+        g.cfop,
+        g.iva,
+        g.dir_fiscal_icms,
+        g.dir_fiscal_ipi,
+        g.dir_fiscal_iss,
+        g.dir_fiscal_cofins,
+        g.dir_fiscal_pis,
         g.total_amount,
+        s.msrp_pr00,
         v_now
     FROM bp_datalake.gold_zsdbil17_faturamento g
     LEFT JOIN tmp_va05_order_channel v
            ON v.sales_order_number = TRIM(LEADING '0' FROM g.sales_order_number)
+    -- PPS: mesma linha da Bronze da Z17 (1:1).
+    LEFT JOIN bp_datalake.silver_zsdbil17_outbound_movements s
+           ON s.id_bronze = g.id_bronze
     WHERE g.issuance_date BETWEEN p_scope_start AND p_scope_end
       AND COALESCE(TRIM(g.chassis_serial_number), '') <> '';
 
