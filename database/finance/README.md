@@ -23,6 +23,8 @@ Financeiro.
 | `06_sp_load_finance_credit_opening_balance.sql` | `sp_load_finance_credit_opening_balance` | Carga ÚNICA do saldo inicial (chaves da aba CARS = NF paga 100%) |
 | `07_create_bronze_finance_credit_cars.sql` | `bronze_finance_credit_cars` | Foto da aba CARS, gravada por `manage.py load_finance_credit_cars` |
 | `../procedures/zsdbil17/pipeline/sp_process_zsdbil17_pipeline.sql` | pipeline Z17 | Chama o sync no passo 18.2 |
+| `08_create_bronze_finance_early_shipment_contract.sql` | `bronze_finance_early_shipment_contract` | Embarque Antecipado: uma linha por loja (situação do contrato), tela do app |
+| `09_create_bronze_finance_early_shipment_contract_audit_history.sql` | `..._contract_audit_history` | Quem cadastrou/alterou cada loja, campo a campo |
 
 **Ordem do deploy:** 01 → 02 → 03 → 04 → 05 → 07 → 06 →
 `CALL sp_sync_gold_finance_credit_receivable('MANUAL', '<usuário>', @run_id);`
@@ -35,6 +37,10 @@ para de lançar na planilha → `python manage.py load_finance_credit_cars --use
 Cada chassi + NF da CARS com exatamente 1 NF no AR / Crédito vira um
 lançamento com o valor da NF e a PAYMENT DATE quando a chave tem uma data só;
 nunca dois saldos iniciais na mesma NF (finance ADR-008).
+
+**Embarque Antecipado (independente do AR / Crédito):** 08 → 09 → deploy do
+app → `python manage.py load_finance_early_shipment --file "<planilha>.xlsx"
+--user <usuário>` (cópia única; finance ADR-015 a ADR-018).
 
 ## Regras
 
