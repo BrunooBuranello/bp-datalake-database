@@ -60,3 +60,29 @@ JOIN (
     GROUP BY chassis_serial_number, invoice_number, issuance_date, plant_code
 ) AS last ON last.last_id = s.id;
 ```
+
+
+---
+
+# Logística › Pendências BP — SQL
+
+Tabelas da tela Pendências BP (ADR-006 a ADR-012 de
+`logistics/docs/DECISIONS.md` do app Django). Substituem a planilha Google
+"Pendências BP", copiada uma vez em 02/12/2026. Sem tabela `_legacy`: a
+planilha fica como arquivo histórico da Logística e o banco guarda só a
+versão oficial, limpa.
+
+| Arquivo | Objeto | Função |
+|---|---|---|
+| `04_create_bronze_logistics_bp_pending.sql` | `bronze_logistics_bp_pending` | Pendências limpas e tipadas; estado atual editável pela tela, `row_version`, `source_row` da planilha |
+| `05_create_bronze_logistics_bp_pending_audit_history.sql` | `..._audit_history` | IMPORT, CREATE e UPDATE (um registro por campo alterado) |
+| `06_sp_sync_bronze_logistics_bp_pending_licensing.sql` | procedure | Marca Emplacado lendo `bydmaindb_analytics.daily_report_licensing` (só leitura); roda após criar, após a cópia e de hora em hora |
+
+**Ordem do deploy:** 04 → 05 → app → cópia única:
+
+```text
+python manage.py load_logistics_bp_pending --spreadsheet-id <id> --user <usuário> --dry-run
+python manage.py load_logistics_bp_pending --spreadsheet-id <id> --user <usuário>
+```
+
+Regras de limpeza e listas: `logistics/docs/BUSINESS_RULES.md` (Pendências BP).
